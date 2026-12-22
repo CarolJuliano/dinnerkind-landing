@@ -38,5 +38,24 @@ if (location.pathname.indexOf('/join/') === 0) {
   document.title = 'Shop together on Dinnerkind';
 }
 </script>
+<!-- Cloudflare Web Analytics --><script>
+// Counts App Store and Google Play button taps: Cloudflare Web Analytics records each one as a page view of /store-tap/<store>-<spot>.
+// No cookies. The link itself is untouched, so the store still opens even if this fails.
+(function(){
+  var home=location.pathname+location.search+location.hash;
+  document.querySelectorAll('a[href*="apps.apple.com"],a[href*="play.google.com/store"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      var store=a.href.indexOf('play.google.com')>-1?'google-play':'app-store';
+      var spot=a.getAttribute('data-cta')||(a.closest('footer')?'footer':'page');
+      try{history.pushState(null,'','/store-tap/'+store+'-'+spot)}catch(x){}
+    });
+  });
+  window.addEventListener('pageshow',function(e){
+    if(e.persisted&&location.pathname.indexOf('/store-tap/')===0){try{history.replaceState(null,'',home)}catch(x){}}
+  });
+})();
+</script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "CF_TOKEN"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
