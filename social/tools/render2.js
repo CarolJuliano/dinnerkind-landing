@@ -1,0 +1,97 @@
+const { chromium } = require('playwright');
+const fs = require('fs');
+const path = require('path');
+const shows = JSON.parse(fs.readFileSync(process.env.SHOWS||'/tmp/dk/c/shows.json','utf8'));
+const ph = (p) => p.includes(':') ? `file:///tmp/lib/raw/${p.split(':')[0]}_${String(p.split(':')[1]).padStart(2,'0')}.jpg` : `${IMG}${p}`;
+const IMG = 'file:///tmp/dk/img/';
+const OUT = process.argv[2] || '/tmp/dk/out';
+const only = process.argv[3];
+const H = parseInt(process.argv[4] || '1920');
+const css45 = `
+body{height:1350px}
+.brand{top:70px}
+.count{top:82px}
+.hook{top:200px}
+.hook h1{font-size:92px}
+.col{top:170px;bottom:70px}
+.num{width:96px;height:96px;font-size:54px;margin-bottom:26px}
+.photo{min-height:380px;margin-top:40px}
+.ptext{top:170px}
+.ptext h2{font-size:64px}
+.ptext p{font-size:40px}
+`;
+
+const css = `
+*{margin:0;padding:0;box-sizing:border-box}
+body{width:1080px;height:1920px;overflow:hidden;font-family:'Inter';color:#1d1a2b;background:#FFF7EE;position:relative}
+em{font-style:normal;color:#F26A1B}
+.bg{position:absolute;inset:0;background-size:cover}
+.shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,14,10,.78) 0%,rgba(20,14,10,.55) 45%,rgba(20,14,10,.25) 75%,rgba(20,14,10,.55) 100%)}
+.brand{position:absolute;top:120px;left:80px;display:flex;align-items:center;gap:18px;font:700 40px Inter;color:#fff}
+.brand img{width:72px;height:72px;border-radius:18px}
+.brand.dark{color:#1d1a2b}
+.hook{position:absolute;left:80px;right:110px;top:300px}
+.hook h1{font:900 108px/1.06 'Inter Display';color:#fff;letter-spacing:-1px}
+.hook p{margin-top:44px;font:600 48px/1.3 Inter;color:#fff;opacity:.95}
+.top{position:absolute;left:80px;right:120px;top:230px}
+.num{display:inline-flex;align-items:center;justify-content:center;width:120px;height:120px;border-radius:60px;background:#F26A1B;color:#fff;font:900 68px 'Inter Display';margin-bottom:40px}
+.top h2{font:800 80px/1.1 'Inter Display';letter-spacing:-.5px}
+.top p{margin-top:30px;font:500 48px/1.32 Inter;color:#3b3650}
+.col{position:absolute;left:80px;right:80px;top:240px;bottom:330px;display:flex;flex-direction:column}
+.col h2{font:800 80px/1.1 'Inter Display';letter-spacing:-.5px;margin-right:40px}
+.col p{margin-top:28px;font:500 48px/1.32 Inter;color:#3b3650;margin-right:40px}
+.photo{flex:1;margin-top:56px;min-height:620px;border-radius:44px;background-size:cover;box-shadow:0 20px 50px rgba(60,30,10,.18)}
+.count{position:absolute;right:80px;top:132px;font:600 34px Inter;color:#9a8f86}
+.phonewrap{position:absolute;bottom:240px;right:110px}
+.phone{width:500px;height:1086px;border-radius:72px;background:#111;padding:16px;box-shadow:0 30px 70px rgba(0,0,0,.45)}
+.phone img{width:100%;height:100%;border-radius:58px;object-fit:cover;object-position:top}
+.ptext{position:absolute;left:80px;right:110px;top:250px}
+.ptext h2{font:800 76px/1.1 'Inter Display';color:#fff;letter-spacing:-.5px}
+.ptext p{margin-top:26px;font:500 44px/1.32 Inter;color:#fff;opacity:.95}
+.ptext.narrow{right:640px}
+.url{display:inline-block;margin-top:44px;padding:22px 40px;border-radius:60px;background:#5B4CF5;color:#fff;font:700 46px Inter}
+.store{margin-top:24px;font:600 38px Inter;color:#fff;opacity:.95}
+`;
+
+function slideHTML(s, i, n) {
+  const bg = (p, pos, z) => `background-image:url('${ph(p)}');background-position:${pos || '50% 50%'}${z ? `;background-size:${z}%` : ''}`;
+  const brand = (dark) => `<div class="brand ${dark ? 'dark' : ''}"><img src="${IMG}icon.png">Dinnerkind</div>`;
+  let body = '';
+  if (s.type === 'hook') {
+    body = `<div class="bg" style="${bg(s.photo, s.pos)}"></div><div class="shade"></div>${brand()}
+      <div class="hook"><h1>${s.title}</h1>${s.sub ? `<p>${s.sub}</p>` : ''}</div>`;
+  } else if (s.type === 'item' || s.type === 'text') {
+    const long = s.title.replace(/<[^>]+>/g, '').length;
+    const fs = long > 60 ? 70 : long > 40 ? 78 : 86;
+    body = `${brand(true)}<div class="count">${i + 1} / ${n}</div>
+      <div class="col">${s.num ? `<div class="num">${s.num}</div>` : ''}<h2 style="font-size:${fs}px">${s.title}</h2>${s.body ? `<p>${s.body}</p>` : ''}
+      <div class="photo" style="${bg(s.photo, s.pos, s.zoom)}"></div></div>`;
+  } else if (s.type === 'phone') {
+    body = `<div class="bg" style="${bg(s.photo, s.pos)}"></div><div class="shade"></div>
+      <div class="ptext"><h2>${s.title}</h2>${s.body ? `<p>${s.body}</p>` : ''}</div>
+      <div class="phonewrap" style="bottom:${H===1350?50:200}px;right:110px"><div class="phone" style="width:${H===1350?330:440}px;height:${H===1350?717:956}px;border-radius:64px"><img src="${IMG}${s.screen}" style="border-radius:50px"></div></div>`;
+  } else if (s.type === 'cta') {
+    body = `<div class="bg" style="${bg(s.photo, s.pos)}"></div><div class="shade"></div>${brand()}
+      <div class="ptext" style="top:${H===1350?170:250}px"><h2 style="font-size:${H===1350?60:72}px">${s.title}</h2>
+      <div style="display:flex;align-items:center;gap:30px;margin-top:40px"><div class="url" style="margin-top:0">dinnerkindapp.com</div><div class="store" style="margin-top:0">Free on iPhone<br>and Android</div></div></div>
+      <div class="phonewrap" style="bottom:${H===1350?50:300}px;left:${H===1350?360:310}px;right:auto"><div class="phone" style="width:${H===1350?360:460}px;height:${H===1350?782:1000}px;border-radius:66px"><img src="${IMG}${s.screen}" style="border-radius:52px"></div></div>`;
+  }
+  return `<!doctype html><html><head><meta charset="utf-8"><style>${css}${H===1350?css45:''}</style></head><body>${body}</body></html>`;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const page = await browser.newPage({ viewport: { width: 1080, height: H }, deviceScaleFactor: 1 });
+  for (const show of shows) {
+    if (only && !only.split(',').includes(String(show.n))) continue;
+    const dir = path.join(OUT, show.file);
+    fs.mkdirSync(dir, { recursive: true });
+    for (let i = 0; i < show.slides.length; i++) {
+      fs.writeFileSync('/tmp/dk/slide.html', slideHTML(show.slides[i], i, show.slides.length)); await page.goto('file:///tmp/dk/slide.html', { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.screenshot({ path: path.join(dir, `Slide ${String(i + 1).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 92 });
+    }
+    fs.writeFileSync(path.join(dir, 'Caption.txt'), show.caption + '\n');
+  }
+  await browser.close();
+})();
