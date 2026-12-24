@@ -18,7 +18,7 @@ def build(n):
     with open(lst,'w') as f:
         for img,x in zip(imgs,durs): f.write(f"file '{d}/{img}'\nduration {x}\n")
         f.write(f"file '{d}/{imgs[-1]}'\n")
-    m='/tmp/dk/music/'+'abc'[n%3]+'.m4a'
+    m=f'/tmp/dk/pix/p{n%4+1}.m4a'
     subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i',lst,'-i',m,'-map','0:v','-map','1:a',
       '-vf','scale=1080:1920,format=yuv420p,fps=30','-c:v','libx264','-preset','veryfast','-crf','23',
       '-af',f'afade=t=out:st={tot-2}:d=2','-c:a','aac','-b:a','160k','-t',str(tot),'-movflags','+faststart',f'{d}/v.mp4'],check=True)
