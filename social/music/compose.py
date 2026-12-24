@@ -1,5 +1,5 @@
 import mido, random, sys
-def make(name, bpm, key, prog, lead_prog, chord_prog, seed, bars=20):
+def make(name, bpm, key, prog, lead_prog, chord_prog, seed, bars=36):
     random.seed(seed)
     mid=mido.MidiFile(ticks_per_beat=480); T=480
     def trk(ch, program):
