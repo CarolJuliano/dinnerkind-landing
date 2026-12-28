@@ -34,5 +34,24 @@ a.home{display:block;margin-top:18px;color:var(--brand);text-decoration:none;fon
   <p class="small">Questions? Email <a href="mailto:support@knightmileapps.com">support@knightmileapps.com</a>.</p>
   <a class="home" href="/">Go to dinnerkindapp.com</a>
 </main>
+<!-- Store-button tap counting (Cloudflare Web Analytics) --><script>
+// Counts App Store and Google Play button taps: Cloudflare Web Analytics records each one as a page view of /store-tap/<store>-<spot>.
+// No cookies. The link itself is untouched, so the store still opens even if this fails.
+(function(){
+  var home=location.pathname+location.search+location.hash;
+  document.querySelectorAll('a[href*="apps.apple.com"],a[href*="play.google.com/store"]').forEach(function(a){
+    a.addEventListener('click',function(e){
+      if(e.metaKey||e.ctrlKey||e.shiftKey||e.altKey)return;
+      var store=a.href.indexOf('play.google.com')>-1?'google-play':'app-store';
+      var spot=a.getAttribute('data-cta')||(a.closest('footer')?'footer':'page');
+      try{history.pushState(null,'','/store-tap/'+store+'-'+spot)}catch(x){}
+    });
+  });
+  window.addEventListener('pageshow',function(e){
+    if(e.persisted&&location.pathname.indexOf('/store-tap/')===0){try{history.replaceState(null,'',home)}catch(x){}}
+  });
+})();
+</script>
+<!-- End store-button tap counting -->
 </body>
 </html>
