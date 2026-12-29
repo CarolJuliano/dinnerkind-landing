@@ -190,7 +190,7 @@ S(48,'Weeknight dinner rules',[
  I(3,'Soft groceries first','','spinach:5'),
  I(4,'One pan when you can','','sheetpan:4'),
  I(5,'A night off is part of the plan','','pizza:0'),
- I(6,'Thumbs down what nobody liked','','lasagna:6'),
+ I(6,'Thumbs down what nobody liked','','lasagna:8'),
  C()],
  'Which rule does your family break the most?',
  '6 weeknight dinner rules for busy families')
