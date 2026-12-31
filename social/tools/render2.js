@@ -85,11 +85,11 @@ function slideHTML(s, i, n) {
       <div class="photo" style="${bg(s.photo, s.pos)}"></div></div>`;
   } else if (LIGHT && (s.type === 'phone' || s.type === 'cta')) {
     const cta = s.type === 'cta';
-    const pw = H===1350?310:500, phh = Math.round(pw*2.17);
+    const DLc = cta && process.env.DL === '1'; const pw = DLc ? (H===1350?270:430) : (H===1350?310:500), phh = Math.round(pw*2.17);
     body = `${cta ? brand(true) : `${brand(true)}<div class="count">${i + 1} / ${n}</div>`}
       <div class="col ${cta?'ctr':''}" style="bottom:auto"><h2 style="font-size:${H===1350?60:74}px">${s.title}</h2>
-      ${cta ? `<div style="display:flex;align-items:center;justify-content:center;gap:30px;margin-top:36px"><div class="url" style="margin-top:0">dinnerkindapp.com</div><div class="store" style="margin-top:0;color:#3b3650">Free on iPhone<br>and Android</div></div>` : (s.body ? `<p>${s.body}</p>` : '')}</div>
-      <div class="phonewrap" style="top:${H===1350?560:760}px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)"><div class="phone" style="width:${pw}px;height:${phh}px;border-radius:64px;box-shadow:0 30px 70px rgba(60,30,10,.25)"><img src="${IMG}${s.screen}" style="border-radius:50px"></div></div>`;
+      ${cta ? (process.env.DL === '1' ? `<div style="margin-top:${H===1350?28:40}px;font:800 ${H===1350?44:54}px/1.15 'Inter Display';color:#17161f">Download free on<br><em>iPhone and Android</em></div><div class="url" style="margin-top:${H===1350?22:30}px">dinnerkindapp.com</div>` : `<div style="display:flex;align-items:center;justify-content:center;gap:30px;margin-top:36px"><div class="url" style="margin-top:0">dinnerkindapp.com</div><div class="store" style="margin-top:0;color:#3b3650">Free on iPhone<br>and Android</div></div>`) : (s.body ? `<p>${s.body}</p>` : '')}</div>
+      <div class="phonewrap" style="top:${DLc ? (H===1350?640:840) : (H===1350?560:760)}px;bottom:auto;left:50%;right:auto;transform:translateX(-50%)"><div class="phone" style="width:${pw}px;height:${phh}px;border-radius:64px;box-shadow:0 30px 70px rgba(60,30,10,.25)"><img src="${IMG}${s.screen}" style="border-radius:50px"></div></div>`;
   } else if (s.type === 'hook') {
     body = `<div class="bg" style="${bg(s.photo, s.pos)}"></div><div class="shade"></div>${brand()}
       <div class="hook"><h1>${s.title}</h1>${s.sub ? `<p>${s.sub}</p>` : ''}</div>`;
