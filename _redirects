@@ -1,1 +1,11 @@
 /store-tap/* / 302
+# Profile links, one per platform: same home page, but Cloudflare Web Analytics
+# and Metricool record the path, so each platform's visits are counted.
+/tiktok / 200
+/instagram / 200
+/facebook / 200
+/pinterest / 200
+/youtube / 200
+/threads / 200
+# Newsletter ad links
+/fanny / 200
