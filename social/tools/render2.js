@@ -6,7 +6,9 @@ const ph = (p) => p.includes(':') ? `file:///tmp/lib/raw/${p.split(':')[0]}_${St
 const IMG = 'file:///tmp/dk/img/';
 const OUT = process.argv[2] || '/tmp/dk/out';
 const only = process.argv[3];
-const H = parseInt(process.argv[4] || '1920');
+const H0 = parseInt(process.argv[4] || '1920');
+const SAFE = process.env.SAFE === '1' && H0 === 1920;
+const H = SAFE ? 1350 : H0; // SAFE renders the 4:5 layout inside a 1920 page
 const css45 = `
 body{height:1350px}
 .brand{top:56px;font-size:42px}
@@ -109,12 +111,19 @@ function slideHTML(s, i, n) {
       <div style="display:flex;align-items:center;gap:30px;margin-top:40px"><div class="url" style="margin-top:0">dinnerkindapp.com</div><div class="store" style="margin-top:0">Free on iPhone<br>and Android</div></div></div>
       <div class="phonewrap" style="bottom:${H===1350?50:300}px;left:${H===1350?360:310}px;right:auto"><div class="phone" style="width:${H===1350?360:460}px;height:${H===1350?782:1000}px;border-radius:66px"><img src="${IMG}${s.screen}" style="border-radius:52px"></div></div>`;
   }
+  if (SAFE) {
+    // SAFE=1 (9:16 only): lay the slide out as the compact 4:5 design, shrink it and center it
+    // between Instagram/TikTok's top bar (search, tabs) and the caption/buttons at the bottom.
+    const sc = parseFloat(process.env.SAFE_SCALE || '0.92'), top = parseInt(process.env.SAFE_TOP || '285');
+    return `<!doctype html><html><head><meta charset="utf-8"><style>${css}${css45}${LIGHTCSS}
+body{height:1920px}.stage{position:absolute;left:0;top:${top}px;width:1080px;height:1350px;transform:scale(${sc});transform-origin:50% 0}.brand{font-size:50px}.brand img{width:88px;height:88px}</style></head><body><div class="stage">${body}</div></body></html>`;
+  }
   return `<!doctype html><html><head><meta charset="utf-8"><style>${css}${H===1350?css45:''}${LIGHTCSS}</style></head><body>${body}</body></html>`;
 }
 
 (async () => {
   const browser = await chromium.launch();
-  const page = await browser.newPage({ viewport: { width: 1080, height: H }, deviceScaleFactor: 1 });
+  const page = await browser.newPage({ viewport: { width: 1080, height: H0 }, deviceScaleFactor: 1 });
   for (const show of shows) {
     if (only && !only.split(',').includes(String(show.n))) continue;
     const dir = path.join(OUT, show.file);
