@@ -3,3 +3,16 @@
 
 /.well-known/assetlinks.json
   Content-Type: application/json
+
+/tiktok
+  X-Robots-Tag: noindex
+/instagram
+  X-Robots-Tag: noindex
+/facebook
+  X-Robots-Tag: noindex
+/pinterest
+  X-Robots-Tag: noindex
+/youtube
+  X-Robots-Tag: noindex
+/threads
+  X-Robots-Tag: noindex
